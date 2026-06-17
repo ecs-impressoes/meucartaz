@@ -1,0 +1,510 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+<title>Criador de Cartazes PRO - ECS Impressões</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=League+Spartan:wght@900&family=Montserrat:wght@900&family=Oswald:wght@600;700&family=Poppins:wght@700;900&family=Roboto+Condensed:wght@700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{
+  --bg:#FFC700; --faixa:#B71C1C; --titulo:#FFFFFF; --produto:#B71C1C; --preco:#B71C1C;
+  --ink:#111; --muted:#6b7280; --card:#fff; --soft:#f5f7fb; --brand:#B71C1C; --brand2:#E53935;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Arial,sans-serif;background:var(--soft);color:#111;-webkit-font-smoothing:antialiased}
+header{position:sticky;top:0;z-index:50;background:linear-gradient(90deg,var(--brand),var(--brand2));color:#fff;box-shadow:0 4px 18px rgba(183,28,28,.25)}
+.head{max-width:1280px;margin:0 auto;padding:14px 16px;display:flex;align-items:center;gap:12px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:.3px}
+.logo-badge{background:#fff;color:#B71C1C;border-radius:10px;padding:6px 10px;font-weight:900}
+.logo small{display:block;font-weight:600;opacity:.9;font-size:12px;margin-top:-2px}
+.head a.btn{background:#fff;color:#B71C1C;padding:8px 12px;border-radius:10px;font-weight:800;text-decoration:none;white-space:nowrap}
+.app{max-width:1280px;margin:18px auto;padding:0 16px;display:grid;grid-template-columns:420px 1fr;gap:22px;align-items:start}
+@media (max-width:1024px){.app{grid-template-columns:1fr}}
+.card{background:var(--card);border-radius:16px;box-shadow:0 6px 20px rgba(0,0,0,.06);border:1px solid #eef0f4}
+.controls{padding:16px}
+.controls h2{font-size:18px;margin:0 0 10px}
+.section{padding:14px 0;border-top:1px dashed #e8eaf0}
+.section:first-of-type{border-top:0;padding-top:4px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+label{font-size:12px;color:var(--muted);font-weight:700;display:block;margin-bottom:6px;text-transform:uppercase;letter-spacing:.4px}
+input[type="text"],input[type="number"],select{width:100%;padding:12px 12px;border:1px solid #dfe3eb;border-radius:10px;background:#fff;font-size:15px;outline:none;transition:.15s}
+input:focus,select:focus{border-color:#B71C1C;box-shadow:0 0 0 3px rgba(183,28,28,.15)}
+.input-r$ {display:flex;align-items:center;gap:8px}
+.input-r$ .rs{font-weight:900;color:#111;background:#f3f4f6;border:1px solid #dfe3eb;padding:12px 10px;border-radius:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:9px 12px;border-radius:999px;background:#f3f4f6;border:1px solid #e5e7eb;font-weight:700;font-size:13px;cursor:pointer;user-select:none;transition:.15s}
+.chip.active,.chip:hover{background:#111;color:#fff;border-color:#111}
+.colors{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.color{position:relative}
+.color input[type="color"]{appearance:none;width:100%;height:44px;border:1px solid #e5e7eb;border-radius:10px;padding:0;cursor:pointer;background:none}
+.color span{position:absolute;bottom:-18px;left:50%;transform:translateX(-50%);font-size:10px;color:#6b7280;white-space:nowrap}
+.toggles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.toggle{display:flex;align-items:center;justify-content:space-between;background:#f8fafc;border:1px solid #e5e7eb;padding:10px 12px;border-radius:12px}
+.toggle input{appearance:none;width:42px;height:26px;background:#d1d5db;border-radius:999px;position:relative;outline:none;cursor:pointer;transition:.2s}
+.toggle input:checked{background:#16a34a}
+.toggle input::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.toggle input:checked::after{left:19px}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn{padding:11px 12px;border-radius:10px;border:1px solid #e5e7eb;background:#fff;font-weight:800;cursor:pointer;transition:.15s;text-align:center}
+.btn:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(0,0,0,.08)}
+.btn.brand{background:#111;color:#fff;border-color:#111}
+.btn.red{background:#B71C1C;color:#fff;border-color:#B71C1C}
+.btn.green{background:#16a34a;color:#fff;border-color:#16a34a}
+.btn.ghost{background:#f3f4f6}
+.drop{border:2px dashed #d1d5db;border-radius:12px;padding:14px;text-align:center;background:#fcfdff;cursor:pointer;transition:.15s}
+.drop.drag{background:#fff7e6;border-color:#f59e0b}
+.drop small{display:block;color:#6b7280;margin-top:6px}
+.img-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.gallery{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+@media (max-width:480px){.gallery{grid-template-columns:repeat(4,1fr)}}
+.gal{aspect-ratio:1/1;border-radius:10px;overflow:hidden;border:1px solid #e5e7eb;cursor:pointer;background:#fff;display:flex;align-items:center;justify-content:center}
+.gal img{width:100%;height:100%;object-fit:cover;display:block;transition:.2s}
+.gal:hover img{transform:scale(1.05)}
+.preview-wrap{position:sticky;top:76px}
+.preview-card{padding:16px}
+.preview-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.preview-stage{background: repeating-linear-gradient(45deg,#f0f2f7 0 12px,#e9ecf3 12px 24px);border-radius:14px;padding:18px;display:flex;justify-content:center;align-items:center;border:1px solid #e5e7eb}
+.poster-shell{width:min(100%,520px)}
+#poster{width:100%;aspect-ratio:210/297;background:var(--bg);position:relative;overflow:hidden;border-radius:18px;box-shadow:0 25px 50px rgba(0,0,0,.22);isolation:isolate}
+.faixa{position:absolute;left:-5%;width:110%;top:0;height:27%;background:var(--faixa);z-index:1}
+.faixa.curva{border-radius:0 0 50% 50% / 0 0 70% 70%}
+.faixa.reta{border-radius:0;height:22%}
+.titulo{position:absolute;top:4.5%;left:0;width:100%;text-align:center;color:var(--titulo);font-family:'Anton',Impact,sans-serif;text-transform:uppercase;letter-spacing:.5px;font-size:clamp(28px,7.8vw,64px);line-height:1;z-index:2;padding:0 4%;}
+.produto{position:absolute;top:31%;left:0;width:100%;text-align:center;color:var(--produto);font-family:'Oswald',sans-serif;font-weight:700;text-transform:uppercase;font-size:clamp(22px,6.2vw,52px);letter-spacing:.5px;z-index:2;padding:0 4%}
+.preco-wrap{position:absolute;left:5%;bottom:9%;display:flex;align-items:flex-start;gap:.02em;color:var(--preco);font-family:'Anton',Impact,sans-serif;z-index:3;line-height:.85}
+.cifrao{font-size:clamp(22px,4.8vw,46px);font-weight:800;margin-top:.55em;margin-right:.15em}
+.inteiro{font-size:clamp(78px,21vw,178px);letter-spacing:-2px}
+.virgula,.centavos{font-size:clamp(44px,11vw,100px);margin-top:.18em}
+#produtoImg{position:absolute;right:-4%;bottom:-2%;width:60%;max-height:62%;object-fit:contain;z-index:2;pointer-events:none;user-select:none;transform-origin:70% 80%;filter:drop-shadow(0 12px 18px rgba(0,0,0,.25))}
+.no-bg{mix-blend-mode:multiply;filter:contrast(1.08) saturate(1.05) drop-shadow(0 12px 18px rgba(0,0,0,.25))}
+.stroke .titulo,.stroke .produto,.stroke .preco-wrap{-webkit-text-stroke:4px #000;paint-order:stroke fill}
+.shadow .titulo,.shadow .produto,.shadow .preco-wrap{text-shadow:0 4px 0 rgba(0,0,0,.25),0 8px 18px rgba(0,0,0,.18)}
+.blink .titulo{animation:blink 1.1s infinite}
+@keyframes blink{0%,60%,100%{opacity:1}30%{opacity:.35}}
+/* NOVOS ELEMENTOS */
+.selo-off{position:absolute;top:18%;right:3%;background:#FFD60A;color:#000;font-family:'Anton',Impact,sans-serif;padding:10px 16px;border-radius:14px;transform:rotate(12deg);font-size:clamp(16px,3.2vw,26px);z-index:6;box-shadow:0 8px 20px rgba(0,0,0,.3);border:3px solid #000;display:none;letter-spacing:.5px}
+.selo-off.show{display:block;animation:pulse 1.4s infinite}
+@keyframes pulse{0%,100%{transform:rotate(12deg) scale(1)}50%{transform:rotate(12deg) scale(1.05)}}
+.badge-hoje{position:absolute;left:4%;top:23%;z-index:5;background:rgba(255,234,0,.2);color:#000;border:3px dashed #000;padding:6px 14px;border-radius:10px;font-weight:900;font-family:'Bebas Neue',sans-serif;letter-spacing:1.5px;font-size:clamp(14px,3vw,24px);display:none;backdrop-filter:blur(2px)}
+.badge-hoje.show{display:block}
+.preco-varejo{position:absolute;left:6%;bottom:30%;color:rgba(255,255,255,.95);font-family:'Oswald',sans-serif;font-weight:700;font-size:clamp(18px,3.8vw,34px);text-decoration:line-through 4px;text-decoration-color:rgba(0,0,0,.6);opacity:.9;z-index:3;display:none;text-shadow:0 2px 4px rgba(0,0,0,.4)}
+.preco-varejo.show{display:block}
+.export{display:grid;grid-template-columns:1fr;gap:10px;margin-top:12px}
+.export .big{padding:14px 16px;font-size:16px;border-radius:12px}
+.hint{font-size:12px;color:#6b7280;margin-top:6px}
+footer{max-width:1280px;margin:24px auto 40px;padding:0 16px;color:#6b7280;text-align:center}
+.credit{font-size:13px}
+@media (max-width:1024px){.preview-wrap{position:relative;top:0;order:-1}}
+@media print{header,.controls,footer,.preview-toolbar,.export,.hint{display:none!important}body{background:#fff}.preview-stage{background:#fff;border:0;padding:0}.poster-shell{width:100%}#poster{box-shadow:none;border-radius:0}}
+.loading{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:9999;color:#fff;font-weight:800;letter-spacing:.3px}
+.loading.show{display:flex}
+.spinner{width:46px;height:46px;border:4px solid #fff4;border-top-color:#fff;border-radius:50%;animation:spin 1s linear infinite;margin-right:12px}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<header>
+  <div class="head">
+    <div class="logo">
+      <div class="logo-badge">ECS</div>
+      <div>
+        CRIADOR DE CARTAZES PRO
+        <small>7 modelos • Açougue • Padaria • Hortifruti</small>
+      </div>
+    <div style="flex:1"></div>
+    <a class="btn" href="#" onclick="window.print();return false">Imprimir</a>
+  </div>
+</header>
+
+<div class="app">
+  <!-- CONTROLES -->
+  <div class="card controls">
+    <h2>1. Modelo</h2>
+    <div class="chips" id="templates">
+      <div class="chip active" data-tpl="hortifruti">Hortifruti</div>
+      <div class="chip" data-tpl="acougue">Açougue</div>
+      <div class="chip" data-tpl="padaria">Padaria</div>
+      <div class="chip" data-tpl="supermercado">Supermercado</div>
+      <div class="chip" data-tpl="liquidacao">Liquidação</div>
+      <div class="chip" data-tpl="relampago">Oferta Relâmpago</div>
+      <div class="chip" data-tpl="atacado">Atacado</div>
+    </div>
+
+    <div class="section">
+      <h2>2. Texto e Preço</h2>
+      <div class="row">
+        <div>
+          <label>Título (faixa)</label>
+          <input id="tituloInput" type="text" value="HOJE TEM OFERTA">
+        </div>
+        <div>
+          <label>Produto</label>
+          <input id="produtoInput" type="text" value="TOMATE">
+        </div>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <div>
+          <label>Preço</label>
+          <div class="input-r$">
+            <div class="rs">R$</div>
+            <input id="precoInt" type="number" min="0" max="9999" value="1" inputmode="numeric" style="flex:1.2">
+            <div class="rs">,</div>
+            <input id="precoCent" type="text" maxlength="2" value="99" style="width:80px;text-align:center">
+          </div>
+        <div>
+          <label>Unidade</label>
+          <select id="unidade">
+            <option>KG</option><option>UN</option><option>100G</option><option>L</option><option>DZ</option><option>PCT</option><option>BDJ</option><option>5KG</option><option></option>
+          </select>
+        </div>
+      </div>
+      <div id="atacadoFields" style="display:none;margin-top:10px">
+        <div class="row">
+          <div>
+            <label>Preço Varejo (riscado)</label>
+            <div class="input-r$">
+              <div class="rs">R$</div>
+              <input id="precoVarejoInt" type="number" min="0" max="9999" value="12" inputmode="numeric" style="flex:1.2">
+              <div class="rs">,</div>
+              <input id="precoVarejoCent" type="text" maxlength="2" value="99" style="width:80px;text-align:center">
+            </div>
+          </div>
+          <div>
+            <label>Qtd. mínima</label>
+            <input id="qtdMinima" type="number" min="2" max="99" value="3">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>3. Estilo</h2>
+      <div class="row">
+        <div>
+          <label>Fonte do Título</label>
+          <select id="fonteTitulo">
+            <option>Anton</option><option>Bebas Neue</option><option>Oswald</option><option>Montserrat</option><option>Poppins</option><option>Roboto Condensed</option><option>League Spartan</option><option>Impact</option>
+          </select>
+        </div>
+        <div>
+          <label>Fonte do Preço</label>
+          <select id="fontePreco">
+            <option>Anton</option><option>Bebas Neue</option><option>Oswald</option><option>Montserrat</option><option>Poppins</option><option>Roboto Condensed</option><option>League Spartan</option><option>Impact</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="margin-top:12px">
+        <label>Cores</label>
+        <div class="colors">
+          <div class="color"><input type="color" id="corFundo" value="#FFC700"><span>Fundo</span></div>
+          <div class="color"><input type="color" id="corFaixa" value="#B71C1C"><span>Faixa</span></div>
+          <div class="color"><input type="color" id="corTitulo" value="#FFFFFF"><span>Título</span></div>
+          <div class="color"><input type="color" id="corProduto" value="#B71C1C"><span>Produto</span></div>
+          <div class="color"><input type="color" id="corPreco" value="#B71C1C"><span>Preço</span></div>
+        </div>
+      </div>
+
+      <div class="btns" style="margin-top:28px">
+        <button class="btn ghost" id="btnInverter">Inverter Cores</button>
+        <button class="btn" id="btnAcougue">Estilo Açougue</button>
+        <button class="btn" id="btnPadaria">Estilo Padaria</button>
+        <button class="btn brand" id="btnReset">Reset Hortifruti</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>4. Imagem do Produto</h2>
+      <div class="drop" id="drop">
+        Arraste a foto aqui ou clique para enviar
+        <small>PNG com fundo transparente fica perfeito</small>
+        <input type="file" id="fileInput" accept="image/*" hidden>
+      </div>
+      <div class="img-tools">
+        <button class="btn" id="zoomMenos">− Zoom</button>
+        <button class="btn" id="zoomMais">+ Zoom</button>
+        <button class="btn" id="up">↑</button>
+        <button class="btn" id="down">↓</button>
+        <button class="btn" id="left">←</button>
+        <button class="btn" id="right">→</button>
+        <button class="btn ghost" id="btnNoBg">Remover fundo (simular)</button>
+      </div>
+      <div style="margin-top:12px">
+        <label>Galeria pronta</label>
+        <div class="gallery" id="galeria"></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>5. Efeitos</h2>
+      <div class="toggles">
+        <label class="toggle"><span>Contorno no texto</span><input type="checkbox" id="chkStroke"></label>
+        <label class="toggle"><span>Sombra</span><input type="checkbox" id="chkShadow" checked></label>
+        <label class="toggle"><span>Faixa curva</span><input type="checkbox" id="chkCurva" checked></label>
+        <label class="toggle"><span>Piscar OFERTA</span><input type="checkbox" id="chkBlink"></label>
+      </div>
+    </div>
+  </div>
+
+  <!-- PREVIEW -->
+  <div class="preview-wrap">
+    <div class="card preview-card">
+      <div class="preview-toolbar">
+        <button class="btn red" onclick="baixarPNG()">⬇ BAIXAR PNG Alta</button>
+        <button class="btn" onclick="gerarPDF('a4')">PDF A4</button>
+        <button class="btn" onclick="gerarPDF('a3')">PDF A3</button>
+        <button class="btn green" onclick="window.print()">Imprimir direto</button>
+      </div>
+      <div class="preview-stage">
+        <div class="poster-shell">
+          <div id="poster" class="shadow">
+            <div id="faixa" class="faixa curva"></div>
+            <div id="tituloTxt" class="titulo">HOJE TEM OFERTA</div>
+            <div id="produtoTxt" class="produto">TOMATE-KG</div>
+            <div class="preco-wrap" id="precoWrap">
+              <span class="cifrao">R$</span>
+              <span class="inteiro" id="intTxt">1</span>
+              <span class="virgula">,</span>
+              <span class="centavos" id="centTxt">99</span>
+            </div>
+            <img id="produtoImg" crossorigin="anonymous" src="https://images.unsplash.com/photo-1592924357228-91a4daadcfea?q=80&w=1200&auto=format" alt="produto">
+            <div id="selo70" class="selo-off">ATÉ 70% OFF</div>
+            <div id="badgeHoje" class="badge-hoje">SÓ HOJE</div>
+            <div id="precoVarejoWrap" class="preco-varejo">VAREJO R$ <span id="varejoInt">12</span>,<span id="varejoCent">99</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="export">
+        <button class="btn big green" onclick="baixarPNG()">BAIXAR PNG em Alta (300dpi)</button>
+        <div class="hint">Dica: 7 modelos prontos. Para plotter, use PDF A3. Cores vivas vendem mais!</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="credit">Feito para açougues, padarias e mercados do Brasil • CRIADOR DE CARTAZES PRO - ECS IMPRESSÕES</div>
+</footer>
+
+<div class="loading" id="loading"><div class="spinner"></div><div>Gerando arquivo...</div></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const poster = $('#poster');
+const faixa = $('#faixa');
+const tituloTxt = $('#tituloTxt');
+const produtoTxt = $('#produtoTxt');
+const precoWrap = $('#precoWrap');
+const intTxt = $('#intTxt');
+const centTxt = $('#centTxt');
+const img = $('#produtoImg');
+
+const state = { scale:1, x:0, y:0, currentTpl:'hortifruti' };
+
+const TEMPLATES = {
+  hortifruti:{bg:'#FFC700', faixa:'#B71C1C', titulo:'#FFFFFF', produto:'#B71C1C', preco:'#B71C1C', ft:'Anton', fp:'Anton', img:'https://images.unsplash.com/photo-1592924357228-91a4daadcfea?q=80&w=1200&auto=format', prod:'TOMATE', un:'KG', title:'HOJE TEM OFERTA'},
+  acougue:{bg:'#0a0a0a', faixa:'#B71C1C', titulo:'#FFFFFF', produto:'#FFFFFF', preco:'#FFC700', ft:'Bebas Neue', fp:'Anton', img:'https://images.unsplash.com/photo-1607623814075-e51df1bdc82f?q=80&w=1200&auto=format', prod:'CONTRA FILÉ', un:'KG', title:'OFERTA DO DIA'},
+  padaria:{bg:'#F5E6CA', faixa:'#795548', titulo:'#FFFFFF', produto:'#5D4037', preco:'#4E342E', ft:'League Spartan', fp:'Oswald', img:'https://images.unsplash.com/photo-1509440159596-0249088772ff?q=80&w=1200&auto=format', prod:'PÃO FRANCÊS', un:'KG', title:'PROMOÇÃO'},
+  supermercado:{bg:'#ffffff', faixa:'#1565C0', titulo:'#FFEB3B', produto:'#111111', preco:'#D32F2F', ft:'Montserrat', fp:'Poppins', img:'https://images.unsplash.com/photo-1610832958506-aa56368176cf?q=80&w=1200&auto=format', prod:'ARROZ', un:'5KG', title:'OFERTA'},
+  liquidacao:{bg:'#D00000', faixa:'#000000', titulo:'#FFD60A', produto:'#FFFFFF', preco:'#FFD60A', ft:'Anton', fp:'Anton', img:'https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?q=80&w=1200&auto=format', prod:'TUDO COM DESCONTO', un:'', title:'LIQUIDAÇÃO TOTAL'},
+  relampago:{bg:'#004EFF', faixa:'#FFEA00', titulo:'#000000', produto:'#FFFFFF', preco:'#FFFFFF', ft:'Bebas Neue', fp:'Bebas Neue', img:'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?q=80&w=1200&auto=format', prod:'OFERTA IMPERDÍVEL', un:'UN', title:'OFERTA RELÂMPAGO'},
+  atacado:{bg:'#007F5F', faixa:'#FF7B00', titulo:'#FFFFFF', produto:'#FFFFFF', preco:'#FFFFFF', ft:'Anton', fp:'Anton', img:'https://images.unsplash.com/photo-1589939705384-5185137a7f0f?q=80&w=1200&auto=format', prod:'LEVE 3 PAGUE 2', un:'', title:'PREÇO DE ATACADO'}
+};
+
+function applyTemplate(name){
+  const t = TEMPLATES[name];
+  state.currentTpl = name;
+  $('#corFundo').value = t.bg;
+  $('#corFaixa').value = t.faixa;
+  $('#corTitulo').value = t.titulo;
+  $('#corProduto').value = t.produto;
+  $('#corPreco').value = t.preco;
+  $('#fonteTitulo').value = t.ft;
+  $('#fontePreco').value = t.fp;
+  if(t.title) $('#tituloInput').value = t.title;
+  $('#produtoInput').value = t.prod;
+  $('#unidade').value = t.un;
+  img.src = t.img;
+  document.querySelectorAll('#templates .chip').forEach(c=>c.classList.toggle('active', c.dataset.tpl===name));
+  // reset efeitos
+  $('#chkStroke').checked = false;
+  $('#chkShadow').checked = true;
+  $('#chkCurva').checked = true;
+  $('#chkBlink').checked = false;
+
+  if(name==='relampago'){
+    $('#chkBlink').checked = true;
+  }
+  if(name==='liquidacao'){
+    $('#chkStroke').checked = true;
+  }
+  if(name==='atacado'){
+    $('#precoVarejoInt').value = '12';
+    $('#precoVarejoCent').value = '99';
+    $('#qtdMinima').value = '3';
+    $('#precoInt').value = '9';
+    $('#precoCent').value = '99';
+  }
+  if(name==='acougue'){
+    $('#chkStroke').checked = true;
+  }
+  updateAll();
+}
+
+document.querySelectorAll('#templates .chip').forEach(ch=>{
+  ch.addEventListener('click',()=>applyTemplate(ch.dataset.tpl));
+});
+
+$('#btnInverter').onclick = ()=>{
+  const bg = $('#corFundo').value, fx = $('#corFaixa').value;
+  $('#corFundo').value = fx; $('#corFaixa').value = bg; updateAll();
+};
+$('#btnAcougue').onclick = ()=>applyTemplate('acougue');
+$('#btnPadaria').onclick = ()=>applyTemplate('padaria');
+$('#btnReset').onclick = ()=>applyTemplate('hortifruti');
+
+function updateAll(){
+  // texts
+  let tituloVal = ($('#tituloInput').value||'OFERTA').toUpperCase();
+  tituloTxt.textContent = tituloVal;
+  const prod = ($('#produtoInput').value||'PRODUTO').toUpperCase();
+  const un = $('#unidade').value;
+  produtoTxt.textContent = un ? `${prod}-${un}` : prod;
+  intTxt.textContent = String( Math.max(0, parseInt($('#precoInt').value||'0')) );
+  centTxt.textContent = ($('#precoCent').value||'00').padStart(2,'0').slice(0,2);
+  // colors
+  poster.style.setProperty('--bg', $('#corFundo').value);
+  poster.style.setProperty('--faixa', $('#corFaixa').value);
+  poster.style.setProperty('--titulo', $('#corTitulo').value);
+  poster.style.setProperty('--produto', $('#corProduto').value);
+  poster.style.setProperty('--preco', $('#corPreco').value);
+  // fonts
+  tituloTxt.style.fontFamily = `'${$('#fonteTitulo').value}', Impact, sans-serif`;
+  precoWrap.style.fontFamily = `'${$('#fontePreco').value}', Impact, sans-serif`;
+  // effects
+  poster.classList.toggle('stroke', $('#chkStroke').checked);
+  poster.classList.toggle('shadow', $('#chkShadow').checked);
+  poster.classList.toggle('blink', $('#chkBlink').checked);
+  faixa.classList.toggle('curva', $('#chkCurva').checked);
+  faixa.classList.toggle('reta', !$('#chkCurva').checked);
+
+  // templates especiais
+  const isLiquidacao = state.currentTpl === 'liquidacao';
+  const isRelampago = state.currentTpl === 'relampago';
+  const isAtacado = state.currentTpl === 'atacado';
+
+  $('#selo70').classList.toggle('show', isLiquidacao);
+  $('#badgeHoje').classList.toggle('show', isRelampago);
+  $('#precoVarejoWrap').classList.toggle('show', isAtacado);
+  $('#atacadoFields').style.display = isAtacado ? 'block' : 'none';
+
+  if(isRelampago){
+    tituloTxt.textContent = `⚡ ${tituloVal} ⚡`;
+  }
+  if(isAtacado){
+    const qtd = Math.max(2, parseInt($('#qtdMinima').value||'3'));
+    produtoTxt.textContent = `LEVE ${qtd} PAGUE 2`;
+    $('#varejoInt').textContent = String(Math.max(0, parseInt($('#precoVarejoInt').value||'0')));
+    $('#varejoCent').textContent = ($('#precoVarejoCent').value||'00').padStart(2,'0').slice(0,2);
+  }
+
+  applyImgTransform();
+}
+['tituloInput','produtoInput','precoInt','precoCent','unidade','fonteTitulo','fontePreco','corFundo','corFaixa','corTitulo','corProduto','corPreco','chkStroke','chkShadow','chkCurva','chkBlink','precoVarejoInt','precoVarejoCent','qtdMinima'].forEach(id=>{
+  const el = document.getElementById(id);
+  if(el){ el.addEventListener('input', updateAll); el.addEventListener('change', updateAll); }
+});
+
+// imagem upload
+const drop = $('#drop'), fileInput = $('#fileInput');
+drop.addEventListener('click',()=>fileInput.click());
+drop.addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('drag')});
+drop.addEventListener('dragleave',()=>drop.classList.remove('drag'));
+drop.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('drag'); const f=e.dataTransfer.files[0]; if(f) loadFile(f)});
+fileInput.addEventListener('change',e=>{const f=e.target.files[0]; if(f) loadFile(f)});
+function loadFile(file){ const rd=new FileReader(); rd.onload=()=>{ img.src=rd.result }; rd.readAsDataURL(file); }
+
+function applyImgTransform(){ img.style.transform = `translate(${state.x}px, ${state.y}px) scale(${state.scale})`; }
+$('#zoomMais').onclick=()=>{state.scale=Math.min(3, state.scale*1.1); applyImgTransform()};
+$('#zoomMenos').onclick=()=>{state.scale=Math.max(0.4, state.scale/1.1); applyImgTransform()};
+$('#up').onclick=()=>{state.y-=10; applyImgTransform()};
+$('#down').onclick=()=>{state.y+=10; applyImgTransform()};
+$('#left').onclick=()=>{state.x-=10; applyImgTransform()};
+$('#right').onclick=()=>{state.x+=10; applyImgTransform()};
+$('#btnNoBg').onclick=(e)=>{ img.classList.toggle('no-bg'); e.target.classList.toggle('brand'); };
+
+// galeria
+const GAL = [
+  {n:'TOMATE',u:'KG',src:'https://images.unsplash.com/photo-1592924357228-91a4daadcfea?q=80&w=800&auto=format'},
+  {n:'CONTRA FILÉ',u:'KG',src:'https://images.unsplash.com/photo-1607623814075-e51df1bdc82f?q=80&w=800&auto=format'},
+  {n:'PÃO FRANCÊS',u:'KG',src:'https://images.unsplash.com/photo-1509440159596-0249088772ff?q=80&w=800&auto=format'},
+  {n:'BANANA',u:'KG',src:'https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?q=80&w=800&auto=format'},
+  {n:'FRANGO',u:'KG',src:'https://images.unsplash.com/photo-1587593810167-a84920ea0781?q=80&w=800&auto=format'},
+  {n:'QUEIJO',u:'KG',src:'https://images.unsplash.com/photo-1486297678162-eb2a19b0a32d?q=80&w=800&auto=format'},
+  {n:'ALFACE',u:'UN',src:'https://images.unsplash.com/photo-1622206151226-18ca2c9ab4a1?q=80&w=800&auto=format'},
+  {n:'BATATA',u:'KG',src:'https://images.unsplash.com/photo-1518977676601-b53f82aba655?q=80&w=800&auto=format'},
+  {n:'CEBOLA',u:'KG',src:'https://images.unsplash.com/photo-1508747703725-719777637510?q=80&w=800&auto=format'},
+  {n:'CENOURA',u:'KG',src:'https://images.unsplash.com/photo-1598170845058-32b9d6a5da37?q=80&w=800&auto=format'},
+  {n:'MAÇÃ',u:'KG',src:'https://images.unsplash.com/photo-1568702846914-96b305d2aaeb?q=80&w=800&auto=format'},
+  {n:'LEITE',u:'L',src:'https://images.unsplash.com/photo-1550583724-b2692b85b150?q=80&w=800&auto=format'},
+];
+const galeria = $('#galeria');
+GAL.forEach(it=>{
+  const d=document.createElement('button'); d.className='gal'; d.title=it.n;
+  d.innerHTML=`<img crossorigin="anonymous" src="${it.src}" alt="${it.n}">`;
+  d.onclick=()=>{ img.src=it.src; $('#produtoInput').value=it.n; $('#unidade').value=it.u; updateAll(); };
+  galeria.appendChild(d);
+});
+
+// exports
+const loading = $('#loading');
+function showLoad(v){loading.classList.toggle('show', v)}
+
+async function renderCanvas(scale=3.5){
+  showLoad(true);
+  await document.fonts.ready;
+  const canvas = await html2canvas(poster,{scale, useCORS:true, backgroundColor:null, logging:false});
+  showLoad(false);
+  return canvas;
+}
+
+async function baixarPNG(){
+  const canvas = await renderCanvas(3.8);
+  const a=document.createElement('a');
+  a.download = `cartaz-${($('#produtoInput').value||'produto').toLowerCase().replace(/\s+/g,'-')}.png`;
+  a.href = canvas.toDataURL('image/png');
+  a.click();
+}
+
+async function gerarPDF(formato){
+  const canvas = await renderCanvas(3.2);
+  const { jsPDF } = window.jspdf;
+  const pdf = new jsPDF({orientation:'portrait', unit:'mm', format:formato});
+  const pw = pdf.internal.pageSize.getWidth();
+  const ph = pdf.internal.pageSize.getHeight();
+  const imgData = canvas.toDataURL('image/png');
+  const ratio = canvas.width / canvas.height;
+  let w = pw - 10, h = w / ratio;
+  if(h > ph - 10){ h = ph - 10; w = h * ratio; }
+  const x = (pw - w)/2, y = (ph - h)/2;
+  pdf.addImage(imgData,'PNG', x, y, w, h, undefined, 'FAST');
+  pdf.save(`cartaz-${formato.toUpperCase()}.pdf`);
+}
+
+// inicial
+applyTemplate('hortifruti');
+updateAll();
+
+// atalho teclado: Ctrl+P exporta
+window.addEventListener('keydown',e=>{ if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='s'){ e.preventDefault(); baixarPNG(); }});
+</script>
+<script>(function(){document.addEventListener("click",function(e){var a=e.target.closest("[data-product-id]");if(!a)return;e.preventDefault();var pid=a.getAttribute("data-product-id");if(pid)parent.postMessage({type:"ecto-artifact-link-click",productId:pid},"*")})})();</script>
+</body>
+</html>
